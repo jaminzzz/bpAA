@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bpaa"
+version = "0.1.0"
+description = "RNA attention screening and base-pairing attention agreement"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26,<3", "pandas>=2.2,<3", "scipy>=1.12,<2",
+  "scikit-learn>=1.4,<2", "torch>=2.6,<3", "safetensors>=0.4,<1",
+]
+
+[project.optional-dependencies]
+models = [
+  "transformers==5.8.1", "multimolecule==0.1.0", "huggingface-hub==1.15.0",
+  "rna-fm==0.2.2", "einops>=0.8,<1", "sentencepiece>=0.2,<1",
+  "biopython>=1.83,<2", "tqdm>=4.66,<5", "PyYAML>=6,<7",
+]
+evo2 = ["evo2==0.4.0"]
+protrna = ["h5py>=3.10,<4"]
+
+[project.scripts]
+bpaa-clustering = "bpaa.cli:clustering_main"
+bpaa-screening = "bpaa.cli:screening_main"
+bpaa-intervention = "bpaa.cli:intervention_main"
+bpaa-shaping = "bpaa.cli:shaping_main"
+bpaa-agreement = "bpaa.cli:agreement_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["bpaa", "bpaa.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"bpaa.models" = ["licenses/*.txt", "releases.json", "protrna_mapping.json"]
+"bpaa.models.in_house" = ["artifacts.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"

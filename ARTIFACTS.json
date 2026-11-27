@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "archives": [
+    {
+      "kind": "in_house_weights",
+      "file": "in_house-weights.tar.gz",
+      "bytes": 1239095472,
+      "sha256": "a3b229b2e39080a89bd35dd8f9409919eefeaf909d34f5fc277a89df5da7057a",
+      "zenodo_url": null
+    },
+    {
+      "kind": "data",
+      "file": "bpaa-data.tar.zst",
+      "bytes": 5133872498,
+      "sha256": "0ba6f42ec3716d3a38392e6fb0e7629478f0fb4fea9df1a6f27a65bd08a0be5e",
+      "zenodo_url": null
+    }
+  ]
+}

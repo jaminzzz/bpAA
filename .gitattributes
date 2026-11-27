@@ -1,0 +1,7 @@
+/tests export-ignore
+/data export-ignore
+/weights export-ignore
+/ckpt export-ignore
+/cache export-ignore
+/external export-ignore
+/results export-ignore

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "variant": "baseline",
+      "weight": "weights/in_house/baseline/model.safetensors",
+      "config": "weights/in_house/baseline/config.json",
+      "weight_sha256": "8454181aa7150e1dd0c850cc24f608ff6ad133a7766e007ff7629c3261a2b10d",
+      "config_sha256": "81de303768aa48082268b285b2829088db566f1ab20e241cea3fd2401f86bd1b",
+      "global_step": 1500000
+    },
+    {
+      "variant": "absolute",
+      "weight": "weights/in_house/absolute/model.safetensors",
+      "config": "weights/in_house/absolute/config.json",
+      "weight_sha256": "4649050f48b36c7233b8eaf76eb1eba4c77311fffadf8250d574c4c3e51cf460",
+      "config_sha256": "d478f2ac5c855542a063898dd01e9f5492a13c7db495c4df73738b37c166e2a2",
+      "global_step": 1500000
+    },
+    {
+      "variant": "one_head",
+      "weight": "weights/in_house/one_head/model.safetensors",
+      "config": "weights/in_house/one_head/config.json",
+      "weight_sha256": "b5579576f26e71739ac2568005e3c5f3a237043456703e6ec225e5efff128156",
+      "config_sha256": "9e264be0e92e2d72f541053d9400901287416e2cae7220c186a55db15608ba8d",
+      "global_step": 1500000
+    },
+    {
+      "variant": "recurrence_only",
+      "weight": "weights/in_house/recurrence_only/model.safetensors",
+      "config": "weights/in_house/recurrence_only/config.json",
+      "weight_sha256": "13cd3a1148149ea46a2d632969612906d4b9c29b2f73ac69a256a417ed742e17",
+      "config_sha256": "535529a1b5f170f4b0cdb060b35dba1c37438c589d0d766b872d514a40be6a58",
+      "global_step": 1500000
+    },
+    {
+      "variant": "prior_recurrence",
+      "weight": "weights/in_house/prior_recurrence/model.safetensors",
+      "config": "weights/in_house/prior_recurrence/config.json",
+      "weight_sha256": "f3246251e6991e5f6f12e89822931b113a218b0e99391590746e47c23a225171",
+      "config_sha256": "8785f4972bf956a863a9839aa1f57389eb64ae85d01d954ab6a866f0155ebb14",
+      "global_step": 1500000
+    },
+    {
+      "variant": "single_recurrent_channel",
+      "weight": "weights/in_house/single_recurrent_channel/model.safetensors",
+      "config": "weights/in_house/single_recurrent_channel/config.json",
+      "weight_sha256": "9172d7c0ac7eb35f57fd1777489e339f1f75fc93c9d5bec682983d662628f78a",
+      "config_sha256": "172abc1b4880151c28888a7c09c6ec9e41d747d3d515139e09249de10d69e6c7",
+      "global_step": 1500000
+    },
+    {
+      "variant": "lower_window",
+      "weight": "weights/in_house/lower_window/model.safetensors",
+      "config": "weights/in_house/lower_window/config.json",
+      "weight_sha256": "0a0b577d7de59b1d2d2ca8ae2cc6b4681127c4234a3c0c24ff7b4538fed6234a",
+      "config_sha256": "ff9416fbbc076cd296ae549efe7de402b2359d9fc11217360cc8bb3512655e8d",
+      "global_step": 1500000
+    },
+    {
+      "variant": "upper_window",
+      "weight": "weights/in_house/upper_window/model.safetensors",
+      "config": "weights/in_house/upper_window/config.json",
+      "weight_sha256": "b5c2ae2c6049aa70bfe2617ec44dd43fc495f0be7605891cd7d32afafd477557",
+      "config_sha256": "874f9bfb7a95a4f250ee283e97769d51e781773510a67ada468e2581be87d069",
+      "global_step": 1500000
+    },
+    {
+      "variant": "ddl",
+      "weight": "weights/in_house/ddl/model.safetensors",
+      "config": "weights/in_house/ddl/config.json",
+      "weight_sha256": "e66081ff612b8412a4c8cf576e6de1a6b332a016269cfb63081cce76ea2f716f",
+      "config_sha256": "81eb510fcf8bb4dfbb4ee895487a00f9d98da64d7282492f55de98be4c793014",
+      "global_step": 1500000
+    },
+    {
+      "variant": "attnres_block2",
+      "weight": "weights/in_house/attnres_block2/model.safetensors",
+      "config": "weights/in_house/attnres_block2/config.json",
+      "weight_sha256": "88dca3a7835d8439d733bc0b3e7738f24ceaf84d9f8896f0e66ed3c334704e0d",
+      "config_sha256": "88da79f4e4aab127f9e0dda6c4135937fc789d3dd44cb39d098e3e4a626c2fc4",
+      "global_step": 1500000
+    }
+  ]
+}

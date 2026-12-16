@@ -15,6 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+test = ["pytest>=8"]
 models = [
   "transformers==5.8.1", "multimolecule==0.1.0", "huggingface-hub==1.15.0",
   "rna-fm==0.2.2", "einops>=0.8,<1", "sentencepiece>=0.2,<1",

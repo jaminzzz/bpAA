@@ -4,7 +4,6 @@
 /cache/
 /external/
 /results/
-/tests/
 *.egg-info/
 __pycache__/
 *.py[cod]

@@ -1,11 +1,13 @@
 """Structure-free bpAA with a validation-frozen predictor."""
 from pathlib import Path
+import hashlib
 import numpy as np
 import pandas as pd
 from scipy.stats import rankdata, spearmanr
 from bpaa.analysis.agreement import pairwise_correlation
-from bpaa.analysis.contact import attention_scores, calibrated_pixel_metrics, greedy_metrics, scoreable
+from bpaa.analysis.contact import attention_scores, calibrated_pixel_metrics, scoreable
 from bpaa.analysis.scores import apc
+from bpaa.identity import freeze
 from bpaa.io import save_json, save_table, sequence_key
 
 
@@ -27,7 +29,21 @@ def bpaa(attention, minimum_distance=4):
 
 
 def evaluate(records, cache, selection, out, decoder='pixel'):
+    if decoder not in {'pixel', 'greedy'}:
+        raise ValueError(f'Unknown decoder: {decoder}')
+    records = list(records)
     out = Path(out)
+    if (out / 'per_rna.csv').exists() and not (out / 'protocol.json').exists():
+        raise ValueError('Existing unversioned agreement results: choose a new output directory.')
+    references = [dict(id=r['id'], sequence_sha256=sequence_key(r['sequence']),
+        observed_indices=np.asarray(r['observed_indices']).tolist(),
+        contact_sha256=hashlib.sha256(np.asarray(r['contact'], dtype=np.uint8).tobytes()).hexdigest())
+        for r in records]
+    freeze(out / 'protocol.json', dict(decoder=decoder,
+        metric='pixel_f1' if decoder == 'pixel' else 'greedy_f1',
+        threshold_source='frozen VL40 per-head calibration' if decoder == 'pixel' else 'legacy fixed 0.5',
+        selection=selection, references=references,
+        numerical_state_sha256=getattr(cache, 'index', {}).get('numerical_state_sha256')))
     save_json(out / 'selection.json', selection)
     if not selection['applicable']:
         save_json(out / 'status.json', dict(applicable=False, reason='Fewer than two VL40-qualified heads.'))
@@ -54,8 +70,10 @@ def evaluate(records, cache, selection, out, decoder='pixel'):
     return rows
 
 
-def statistics(table, out, metric='greedy_f1', replicates=2000, seed=20261001, bootstrap_unit='auto'):
+def statistics(table, out, metric='pixel_f1', replicates=2000, seed=20261001, bootstrap_unit='auto'):
     frame = pd.read_csv(table)
+    if metric not in frame:
+        raise ValueError(f'Missing outcome column {metric!r}; use pixel evaluation or request the legacy metric explicitly.')
     valid = np.isfinite(frame.bpAA) & np.isfinite(frame[metric])
     frame = frame.loc[valid].copy()
     if len(frame) < 3:
@@ -78,7 +96,7 @@ def statistics(table, out, metric='greedy_f1', replicates=2000, seed=20261001, b
     for _ in range(replicates):
         indices = np.concatenate([groups[i] for i in rng.integers(len(groups), size=len(groups))])
         bootstrap.append(float(spearmanr(x[indices], y[indices]).statistic))
-    save_json(Path(out) / 'statistics.json', dict(n=len(frame), n_bootstrap_groups=len(groups), bootstrap_unit=bootstrap_unit, spearman_rho=rho, rho_ci95=np.nanquantile(bootstrap, [.025, .975]).tolist(), partial_spearman_family_length_gc=partial, mean_f1=float(y.mean()), bootstrap_replicates=replicates, seed=seed, n_excluded=int((~valid).sum())))
+    save_json(Path(out) / 'statistics.json', dict(metric=metric, n=len(frame), n_bootstrap_groups=len(groups), bootstrap_unit=bootstrap_unit, spearman_rho=rho, rho_ci95=np.nanquantile(bootstrap, [.025, .975]).tolist(), partial_spearman_family_length_gc=partial, mean_f1=float(y.mean()), bootstrap_replicates=replicates, seed=seed, n_excluded=int((~valid).sum())))
     # Average errors within confidence ties before accumulating risk.
     ordered = frame.sort_values('bpAA', ascending=False, kind='stable').copy()
     ordered['error'] = 1 - ordered[metric]

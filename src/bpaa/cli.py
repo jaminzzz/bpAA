@@ -99,22 +99,38 @@ def clustering_main():
 
 
 def intervention_main():
-    from bpaa.workflows.intervention import make_plan, run
-    p = parser('Suppress head outputs at W_O input under a validation-frozen design.')
-    p.add_argument('task', choices=['plan', 'run'])
-    p.add_argument('--calibration')
+    from bpaa.workflows.intervention import make_plan, calibrate_readouts, run
+    p = parser('Calibrate intact VL40 readouts, then freeze thresholds for every intervention.')
+    p.set_defaults(data=None)
+    p.add_argument('task', choices=['plan', 'calibrate', 'run'])
+    p.add_argument('--calibration', help='VL40 per-head val_allheads.csv for plan creation')
     p.add_argument('--plan')
+    p.add_argument('--readout-calibration', help='calibration.json from intact-VL40 intervention calibrate')
+    p.add_argument('--map-cache', help='Existing bpAA raw-map output directory, including identity.json')
+    p.add_argument('--decoder', choices=['pixel', 'greedy'], default='pixel',
+                   help='pixel: frozen VL40 threshold; greedy: explicit historical fixed-0.5 endpoint')
     p.add_argument('--batch-size', type=int, default=1)
     args = p.parse_args()
     if args.task == 'plan':
         if not args.calibration:
             p.error('plan requires --calibration')
         save_json(resolve_path(args.out), make_plan(resolve_path(args.calibration)))
+        return
+    if not args.plan:
+        p.error(f'{args.task} requires --plan')
+    if args.task == 'run' and args.decoder == 'pixel' and not args.readout_calibration:
+        p.error('pixel run requires --readout-calibration from intact VL40')
+    args.data = args.data or ('data/datasets/vl40.jsonl' if args.task == 'calibrate' else 'data/datasets/ts70.jsonl')
+    design = json.loads(resolve_path(args.plan).read_text())
+    calibration = json.loads(resolve_path(args.readout_calibration).read_text()) if args.readout_calibration else None
+    rows = records(args)
+    native = None if args.cache_only else model(args)
+    maps = resolve_path(args.map_cache) if args.map_cache else None
+    if args.task == 'calibrate':
+        calibrate_readouts(rows, native, args.model, design, resolve_path(args.out), args.batch_size, map_cache=maps)
     else:
-        if not args.plan:
-            p.error('run requires --plan')
-        design = json.loads(resolve_path(args.plan).read_text())
-        run(records(args), model(args), args.model, design, resolve_path(args.out), args.batch_size)
+        run(rows, native, args.model, design, resolve_path(args.out), args.batch_size,
+            readout_calibration=calibration, map_cache=maps, decoder=args.decoder)
 
 
 def shaping_main():
@@ -140,7 +156,7 @@ def agreement_main():
     p.add_argument('--selection')
     p.add_argument('--decoder', choices=['pixel', 'greedy'], default='pixel')
     p.add_argument('--table')
-    p.add_argument('--metric', default='greedy_f1')
+    p.add_argument('--metric', default='pixel_f1', help='Outcome column; greedy_f1 is an explicit legacy comparison')
     p.add_argument('--bootstrap-replicates', type=int, default=2000)
     p.add_argument('--bootstrap-unit', choices=['auto', 'sequence', 'pdb'], default='auto')
     p.add_argument('--seed', type=int, default=20261001)
